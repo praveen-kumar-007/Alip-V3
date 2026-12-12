@@ -1,0 +1,80 @@
+health: {'status': 'ok', 'database': 'connected', 'segment_codes': 54}
+signed in: {'id': 1, 'username': 'alip1', 'full_name': 'Administrator', 'role': 'administrator', 'must_change_password': False}
+case 3; book 4 uploaded: 12 pages, sha256 a1cf4cf5a1f0a69d…
+
+-- phase 1 (scanned bundle): job 7 waiting_review after 71s
+   ingest        ok           {"dpi": 300, "pages": 12, "seconds": 3.66, "images_rendered": 12}
+   ocr           ok           {"engines": ["pdftext", "tesseract", "paddle"], "seconds": 49.4, "readings_written": {"paddle": 12, "pdftext": 0, "tesseract": 12}, "engines_unavailable": {}, "pages_with_fewer_than_two_readings": 0}
+   compare       ok           {"aligned": 340, "seconds": 0.08, "agreeing": 334, "poor_pages": 0, "digit_pairs": 69, "disagreements": 7, "digit_agreeing": 64, "pages_compared": 12, "word_agreement": 0.9824, "digit_agreement": 0.9275, "digit_disagreements": 6}
+   llm_read      ok           {"note": "a third reading stored beside the engine readings; it overwrites nothing", "read": 1, "model": "claude-opus-5-5", "failed": 0, "seconds": 3.82, "weak_pages": 1}
+   page_layer    ok           {"pages": 12, "seconds": 0.01, "typed_parts": 0, "offset_changes": 2, "runs_without_number": 1, "printed_numbers_found": 11}
+   index         ok           {"rows": 6, "seconds": 0.03, "index_pages": [2], "missing_serials": [5], "duplicate_serials": ["4"], "rows_with_anomaly": 1}
+   boundaries    ok           {"seconds": 0.01, "reports_suggested": 1}
+   duplicates    ok           {"near": 0, "exact": 1, "seconds": 0.01, "threshold": 0.9, "pages_checked": 11, "pages_deleted": 0}
+   segments      ok           {"x99": 1, "seconds": 0.09, "x02_blank": 1, "spans_by_cue": 8, "x03_duplicate": 0, "spans_by_index": 0, "statuses_suggested": 13}
+   llm_segments  ok           {"calls": 1, "model": "claude-opus-5-5", "seconds": 2.0, "still_x99": 0, "x99_pages": 1, "pages_proposed": 1, "spans_suggested": 1, "discarded_no_proof": 0}
+   chunks        ok           {"leaves": 31, "seconds": 8.09, "vectors": 31, "version": "v3-20261130-173031-744511", "embedder": "bge-m3-onnx-int8", "sections": 9, "semantic": true, "keyword_docs": 31}
+
+printed page read per file page: [(1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, 8), (7, 9), (8, 10), (9, 11), (10, 12), (11, None), (12, 10)]
+readings of file page 7: [('paddle', 50, '98.90', 'rapidocr ?'), ('tesseract', 53, '94.94', 'tesseract 5.3.0')]
+disagreements on file page 7: []
+spans suggested: [('M01', 1, 2, 'rule:cue:forwarding re'), ('M09', 2, 2, 'rule:cue:index'), ('M02', 3, 4, 'rule:cue:final report '), ('M03', 5, 6, 'rule:cue:first informa'), ('M23', 7, 7, 'rule:cue:seizure panch'), ('M14', 8, 8, 'rule:cue:recorded unde'), ('M13', 9, 9, 'llm:claude-opus-5-5'), ('M30', 10, 10, 'rule:cue:bail applicat'), ('X02', 11, 11, 'rule:blank_page'), ('M14', 12, 12, 'rule:cue:recorded unde')]
+reports suggested: [('CS 116/02', 'original', [(1, 12)])]
+open issues by kind: [{'kind': 'ocr_digit_disagreement', 'n': 6}, {'kind': 'offset_change', 'n': 2}, {'kind': 'index_anomaly', 'n': 1}, {'kind': 'printed_page_not_found', 'n': 1}]
+finish now: 409 book_finish_gate | book 4 cannot be finished: page rows 12/12, pages without a span 0, pages only in X99 0, pages without a confirmed span 12, missing status rows 19, statuses tha
+
+-- phase 2 (extraction, seizure list, tally): job 8 done after 45s
+   extract       ok           {"seconds": 0.16, "spans_read": 8, "values_written": 22, "header_field_conflicts": 0, "spans_left_as_reviewed": 0, "spans_skipped_as_copies": 1}
+   llm_extract   ok           {"kept": 25, "note": "every kept row quotes its page and is unconfirmed", "calls": 7, "model": "claude-opus-5-5", "spans": 7, "errors": 0, "seconds": 32.59, "returned": 27, "discarded_no_proof": 0, "rule_rows_replaced": 12, "refus
+   seizure       ok           {"seconds": 0.02, "items_created": 4, "memos_created": 1, "m23_spans_confirmed": 1}
+   llm_seizure   ok           {"kept": 0, "memos": 1, "model": "claude-opus-5-5", "seconds": 2.62, "returned": 4, "already_listed": 4, "discarded_no_proof": 0}
+   handover      ok           {"mode": "in_chargesheet_bundle", "seconds": 0.07, "items_created": 1, "confirmed_m33_spans": 1}
+   tally         ok           {"seconds": 0.3, "embedder": "bge-m3-onnx-int8", "unlisted": 0, "queue_after": 3, "queue_before": 4, "seized_items": 4, "items_touched": 4, "supplied_items": 1, "probable_threshold": 0.6, "closed_items_not_redecided": 0, "referenc
+   chunks        ok           {"leaves": 31, "seconds": 6.01, "vectors": 31, "version": "v3-20261130-173119-733245", "embedder": "bge-m3-onnx-int8", "sections": 9, "semantic": true, "keyword_docs": 31}
+
+extracted rows per part: [('fir_section', 2), ('charge_sheet_offence', 3), ('charge_sheet_accused', 2), ('charge_sheet_property', 1), ('charge_sheet_witness', 2), ('fact_event', 1), ('statement', 1), ('panchnama', 1), ('custody_event', 1), ('annexure_document', 1)]
+   charge_sheet_accused: {'name': 'Alpha Synthetic', 'list': 'SENT_UP'} | p.3 | by llm:claude-opus-5-5 | “1. Alpha Synthetic, aged 40, Share Broker”
+   charge_sheet_accused: {'name': 'Beta Synthetic', 'list': 'NOT_SENT_UP'} | p.3 | by llm:claude-opus-5-5 | “1. Beta Synthetic, address not known”
+   charge_sheet_offence: {'act': 'IPC', 'section': '406'} | p.3 | by llm:claude-opus-5-5 | “Sections: IPC 406, 420, 120B”
+   charge_sheet_offence: {'act': 'IPC', 'section': '420'} | p.3 | by llm:claude-opus-5-5 | “Sections: IPC 406, 420, 120B”
+   charge_sheet_offence: {'act': 'IPC', 'section': '120B'} | p.3 | by llm:claude-opus-5-5 | “Sections: IPC 406, 420, 120B”
+   charge_sheet_witness: {'name': 'Witness One', 'lw_no': '1'} | p.4 | by llm:claude-opus-5-5 | “1. Witness One, Manager, Sample Bank”
+   charge_sheet_witness: {'name': 'Witness Two', 'lw_no': '2'} | p.4 | by llm:claude-opus-5-5 | “2. Witness Two, Clerk, Sample Bank”
+memo PN-1 (2002-09-13):
+     1 M33C [unknown] p.7 by rule:seizure_item_: Cheque No. 984100 for Rs. 5,59,419.44 dated 19/03/2002 | ids [{'kind': 'cheque', 'as_written': '984100', 'normalised': '984100'}]
+     2 M33D [unknown] p.7 by rule:seizure_item_: Nine contract notes No. 7453, 7413 | ids [{'kind': 'contract_note', 'as_written': '7453', 'normalised': '7453'}, {'kind': 'contract_note', 'as_written': '7413', 'normalised': '7413'}]
+     3 M33G [unknown] p.7 by rule:seizure_item_: Board resolution No. 4 dated 03/07/2002 | ids [{'kind': 'resolution', 'as_written': '4', 'normalised': '4'}]
+     4 M33A [unknown] p.7 by rule:seizure_item_: One CD marked "ALIP-A" serial no. SN12345 | ids [{'kind': 'serial', 'as_written': 'SN12345', 'normalised': 'SN12345'}]
+register after the bundle:
+   item 1: SUPPLIED / IN CHARGE SHEET BUNDLE (pass 1) same identifier on both sides: cheque 984100
+   item 2: NOT SUPPLIED / NOT FOUND YET (pass None) 
+   item 3: NOT SUPPLIED / NOT FOUND YET (pass None) 
+   item 4: NOT SUPPLIED / NOT FOUND YET (pass None) 
+
+-- supplementary phase 1: job 9 waiting_review after 13s
+   ingest        ok           {"dpi": 300, "pages": 3, "seconds": 0.93, "images_rendered": 3}
+   ocr           ok           {"engines": ["pdftext", "tesseract", "paddle"], "seconds": 8.24, "readings_written": {"paddle": 3, "pdftext": 0, "tesseract": 3}, "engines_unavailable": {}, "pages_with_fewer_than_two_readings": 0}
+   compare       ok           {"aligned": 49, "seconds": 0.0, "agreeing": 49, "poor_pages": 0, "digit_pairs": 6, "disagreements": 0, "digit_agreeing": 6, "pages_compared": 3, "word_agreement": 1.0, "digit_agreement": 1.0, "digit_disagreements": 0}
+   llm_read      ok           {"note": "a third reading stored beside the engine readings; it overwrites nothing", "read": 0, "model": "claude-opus-5-5", "failed": 0, "seconds": 0.0, "weak_pages": 0}
+   page_layer    ok           {"pages": 3, "seconds": 0.01, "typed_parts": 0, "offset_changes": 0, "runs_without_number": 1, "printed_numbers_found": 0}
+   duplicates    ok           {"near": 0, "exact": 0, "seconds": 0.0, "threshold": 0.9, "pages_checked": 3, "pages_deleted": 0}
+   segments      ok           {"x99": 0, "seconds": 0.01, "x02_blank": 0, "spans_by_cue": 0, "x03_duplicate": 0, "spans_by_index": 0, "spans_supplied": 3}
+   llm_segments  ok           {"seconds": 0.0, "x99_pages": 0}
+   chunks        ok           {"leaves": 3, "seconds": 0.47, "vectors": 3, "version": "v3-20261130-173141-071031", "embedder": "bge-m3-onnx-int8", "sections": 3, "semantic": true, "keyword_docs": 3}
+supplementary spans: [('M33C', 1, 'rule:item_kind:cheque'), ('M33G', 2, 'rule:item_kind:resolut'), ('M33I', 3, 'rule:item_kind:letter')]
+
+-- supplementary phase 2 (tally again): job 10 done after 5s
+   handover      ok           {"mode": "paper", "seconds": 0.28, "items_created": 3, "confirmed_m33_spans": 3}
+   tally         ok           {"seconds": 0.01, "embedder": "bge-m3-onnx-int8", "unlisted": 1, "queue_after": 2, "queue_before": 3, "seized_items": 4, "items_touched": 1, "supplied_items": 4, "probable_threshold": 0.6, "closed_items_not_redecided": 1, "referen
+   chunks        ok           {"leaves": 3, "seconds": 0.61, "vectors": 3, "version": "v3-20261130-173147-930201", "embedder": "bge-m3-onnx-int8", "sections": 3, "semantic": true, "keyword_docs": 3}
+register after the supplementary book:
+   item 1: SUPPLIED / IN BOTH PLACES | bundle file p. 9 [xerox]; supplementary supplementary p. 1 [original]
+   item 2: NOT SUPPLIED / NOT FOUND YET | 
+   item 3: SUPPLIED / IN SUPPLEMENTARY | supplementary supplementary p. 2 [unknown]
+   item 4: NOT SUPPLIED / NOT FOUND YET | 
+supplied but not listed: [('M33I', 'Letter dated 16/04/2002 from the bank To the Inves')]
+search (embedder bge-m3-onnx-int8, semantic True): [('(synthetic-scan.pdf, p. 7)', ['dense', 'keyword', 'exact']), ('(synthetic-supp-scan.pdf, p. 1)', ['dense', 'keyword', 'exact']), ('(synthetic-scan.pdf, p. 9)', ['dense', 'keyword', 'exact']), ('(synthetic-scan.pdf, p. 8)', ['dense', 'keyword'])]
+export docx: HTTP 200, 37501 bytes, starts correctly: True
+export pdf: HTTP 200, 98908 bytes, starts correctly: True
+check summary: {'missing_segment_status': 19, 'open_high_issues': 10}
+audit chain: {'rows': 64, 'intact': True, 'broken': []}

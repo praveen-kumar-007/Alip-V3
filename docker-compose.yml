@@ -1,0 +1,100 @@
+# ALIP v3: local / single-server stack. `make up` starts it.
+# Image versions are pinned. Nothing is published to the network except the web port, and that only on localhost
+# here; production adds TLS and the firewall (docker-compose.prod.yml, deploy/nginx.conf, docs/RUNBOOK.md).
+# NOT RUN ON THE DEVELOPMENT MACHINE (no Docker runtime there): see docs/ENVIRONMENT.md and docs/BUILD_STATUS.md.
+name: alip-v3
+
+x-backend: &backend
+  build: ./backend
+  env_file: .env
+  environment:
+    # the API and the worker connect as alip_app, which owns no table and cannot touch a trigger (security review H2)
+    ALIP_DATABASE_URL: postgresql+psycopg://alip_app:${APP_DB_PASSWORD}@db:5432/alip3
+    ALIP_ENV: ${ALIP_ENV:-prod}                 # production rules unless .env says dev (security review M9)
+    ALIP_DATA_DIR: /data
+    ALIP_EMBED_MODEL_DIR: /models
+  volumes:
+    - alip3_data:/data
+    - ./models:/models:ro
+  depends_on:
+    db: { condition: service_healthy }
+  restart: unless-stopped
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  networks: [internal]
+
+services:
+  db:
+    image: pgvector/pgvector:0.8.0-pg16
+    environment:
+      POSTGRES_DB: alip3
+      POSTGRES_USER: alip
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - alip3_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alip -d alip3"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    shm_size: 512m
+    networks: [internal]          # no host port: the database is reachable only from the other containers
+
+  migrate:
+    <<: *backend
+    # migrations run as the owner; then the unprivileged role the API and worker use is (re)created and granted
+    command: ["sh", "-c", "python -m app.cli migrate && python -m app.cli setup-app-role"]
+    environment:
+      ALIP_DATABASE_URL: postgresql+psycopg://alip:${POSTGRES_PASSWORD}@db:5432/alip3
+      ALIP_APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
+      ALIP_ENV: dev
+    restart: "no"
+
+  api:
+    <<: *backend
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    mem_limit: 2g
+
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import os,sys; sys.exit(0 if os.path.exists('/proc/1/cmdline') else 1)\""]
+      interval: 60s
+    # OCR and embeddings are the heavy part. One worker, limited, so the API and the database keep their share
+    # of a ~4 vCPU / 16 GB machine (unverified size: measure on the server, then adjust; docs/ENVIRONMENT.md).
+    cpus: ${WORKER_CPUS:-3}
+    mem_limit: ${WORKER_MEMORY:-8g}
+
+  web:
+    build:
+      context: .                      # the nginx files are in deploy/, the app in frontend/
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 30s
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [internal]
+
+volumes:
+  alip3_pgdata:
+  alip3_data:
+
+networks:
+  internal:

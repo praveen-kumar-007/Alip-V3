@@ -1,0 +1,81 @@
+# ALIP v3: nothing of a case and no secret ever goes into git (reviewed 12 December 2026)
+
+# ---- secrets and local settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+*.pass
+id_rsa*
+id_ed25519*
+known_hosts
+tls/
+.claude/settings.local.json
+
+# ---- case papers and everything read or made from them (privileged)
+data/
+/uploads/
+/storage/
+/backups/
+backend/.devdata/
+models/
+*.pdf
+!docs/spec/*.pdf
+*.tif
+*.tiff
+*.docx
+*.doc
+*.xlsx
+*.xls
+*.csv
+*.dump
+*.sql.gz
+*.tar.gz
+*.zip
+# notes written from a real case (names of the accused, witnesses, seizures)
+ALIP_v3_tally_audit.md
+*_near_misses*
+*_not_found*
+scratch/
+scratchpad/
+
+# ---- local databases (also the embedded test servers)
+backend/.pgtest*/
+backend/.pgdev*/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# ---- python
+backend/.venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# ---- node
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.local
+
+# ---- logs, editors, OS
+*.log
+logs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

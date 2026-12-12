@@ -1,0 +1,247 @@
+/* Tables. .dt is the reusable DataTable; .table is the plain table used for short static tables (Help, shortcuts). */
+.dt {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  box-shadow: var(--shadow);
+  margin-bottom: var(--s3);
+  min-width: 0;
+}
+.dt-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  padding: var(--s2) var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+.dt-toolbar .field {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.dt-toolbar .field > label {
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.dt-toolbar input,
+.dt-toolbar select {
+  min-height: 30px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+.dt-toolbar .search-input > .icon {
+  top: 7px;
+}
+.dt-spacer {
+  flex: 1;
+}
+.dt-count {
+  color: var(--text-muted);
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* The table scrolls inside its own frame, sideways and (when tall) downwards; the page itself never scrolls sideways. */
+.dt-scroll {
+  position: relative; /* so that text hidden for screen readers stays inside the frame and cannot widen the page */
+  overflow: auto;
+  max-height: min(72vh, 900px);
+  border-radius: 0 0 var(--radius-l) var(--radius-l);
+}
+.dt-plain .dt-scroll,
+.dt-scroll:first-child {
+  border-radius: var(--radius-l);
+}
+.dt-table,
+.table,
+.grid {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+.dt-table th,
+.dt-table td,
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 9px var(--s3);
+  border-bottom: 1px solid var(--border);
+}
+.dt-table thead th,
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--surface-2);
+  font-size: var(--fs-micro);
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--border-strong);
+  padding-top: 7px;
+  padding-bottom: 7px;
+  vertical-align: bottom;
+}
+.dt-table tbody tr:last-child > *,
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.dt-table tbody tr:hover,
+.table tbody tr:hover {
+  background: var(--surface-2);
+}
+.dt-table tbody th,
+.table tbody th {
+  font-weight: 600;
+}
+.dt-compact .dt-table th,
+.dt-compact .dt-table td,
+.table-dense th,
+.table-dense td {
+  padding: 5px var(--s2);
+  font-size: var(--fs-meta);
+}
+.dt-table .num,
+.table th.num,
+.table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dt-table td.is-mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  white-space: nowrap;
+}
+.dt-table td.is-nowrap {
+  white-space: nowrap;
+}
+.dt-table td.is-wide {
+  min-width: 260px;
+  overflow-wrap: anywhere;
+}
+.long-text {
+  display: block;
+  white-space: normal;
+}
+.long-text-open {
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre-line;
+}
+.dt-table td.is-medium {
+  min-width: 150px;
+}
+/* The buttons of a row stay in view at the right edge while the other columns scroll under them. */
+.dt-table th.is-actions,
+.dt-table td.is-actions {
+  white-space: nowrap;
+  position: sticky;
+  right: 0;
+  background: var(--surface);
+  box-shadow: -1px 0 0 var(--border);
+}
+.dt-table thead th.is-actions {
+  background: var(--surface-2);
+  z-index: calc(var(--z-sticky) + 1);
+}
+.dt-table tbody tr:hover td.is-actions {
+  background: var(--surface-2);
+}
+.dt-table tbody tr.row-selected td.is-actions {
+  background: var(--selected-bg);
+}
+.dt-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+.dt-sort:hover {
+  color: var(--text);
+}
+.dt-sort .icon {
+  width: 12px;
+  height: 12px;
+  opacity: 0.45;
+}
+th[aria-sort="ascending"] .dt-sort,
+th[aria-sort="descending"] .dt-sort {
+  color: var(--text);
+}
+th[aria-sort="ascending"] .dt-sort .icon,
+th[aria-sort="descending"] .dt-sort .icon {
+  opacity: 1;
+  color: var(--teal);
+}
+.dt-clickable tbody tr {
+  cursor: pointer;
+}
+.dt-clickable tbody tr:focus-visible {
+  outline-offset: -2px;
+}
+.dt-empty {
+  padding: var(--s6) var(--s4);
+  text-align: center;
+  color: var(--text-muted);
+}
+.dt-table tbody tr.row-selected,
+.dt-table tbody tr.row-selected:hover,
+.row-selected,
+.table tbody tr.row-selected:hover {
+  background: var(--selected-bg);
+  box-shadow: inset 3px 0 0 var(--teal);
+}
+.row-flag {
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+.row-old {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--border-strong);
+}
+.paper-cell {
+  font-weight: 400 !important;
+  min-width: 220px;
+  overflow-wrap: anywhere;
+}
+.cell-sub {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--fs-micro);
+  font-weight: 400;
+}
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-l);
+  margin-bottom: var(--s3);
+}
+
+/* On a phone the toolbar stacks; the table keeps its columns and scrolls sideways inside its frame. */
+@media (max-width: 640px) {
+  .dt-table th.is-actions,
+  .dt-table td.is-actions {
+    position: static;
+    box-shadow: none;
+  }
+  .dt-toolbar .search-input {
+    flex: 1 1 100%;
+  }
+  .dt-spacer {
+    display: none;
+  }
+}

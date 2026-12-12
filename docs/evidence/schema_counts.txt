@@ -1,0 +1,23 @@
+# Schema counts, measured by migrating an empty database revision by revision
+server: PostgreSQL 16.15 on x86_64-pc-mingw64
+after revision 0001:  25 tables,  17 views
+after revision 0002:  25 tables,  17 views
+after revision 0003:  31 tables,  18 views
+after revision 0004:  36 tables,  22 views
+after revision 0005:  58 tables,  24 views
+after revision 0006:  65 tables,  31 views
+after revision 0007:  69 tables,  32 views
+after revision 0008:  71 tables,  32 views
+after revision 0009:  72 tables,  33 views
+after revision 0010:  73 tables,  33 views
+after revision 0011:  73 tables,  33 views
+after revision 0012:  73 tables,  33 views
+after revision 0013:  73 tables,  33 views
+after revision 0014:  73 tables,  33 views
+pgvector: 0.8.7
+segment_code rows: 54 {'M': 47, 'X': 7}
+required codes: 33
+statuses: ['COPY_ONLY', 'ERROR', 'LATE', 'MISFILED', 'MISSING', 'NA', 'NOT_REPEATED', 'PARTIAL', 'PRESENT']
+statute_section rows (total, verified): (42, 0)
+check views: ['check_audit_chain_broken', 'check_broken_chain', 'check_chunk_parity', 'check_counts_reconcile', 'check_fact_page_outside_span', 'check_header_field_conflict', 'check_identifier_conflicts_open', 'check_missing_segment_status', 'check_pages_not_confirmed', 'check_pages_without_span', 'check_seized_items_untallied', 'check_span_contradicts_status', 'check_span_outside_book', 'check_status_without_span', 'check_summary', 'check_summary_ext', 'check_x99_not_empty']
+triggers: ['audit_log_chain_trg', 'audit_log_no_change', 'audit_log_no_truncate', 'book_finish_gate_trg', 'book_identity_immutable_trg', 'extent_frozen_when_finished', 'page_ocr_no_delete_trg', 'page_ocr_text_immutable_trg', 'span_frozen_when_finished', 'status_frozen_when_finished', 'tally_keep_history_trg']

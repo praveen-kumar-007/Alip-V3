@@ -1,0 +1,15 @@
+synthetic cases found: [(1, 'SYNTHETIC SMOKE TEST 2026-11-30 22:39:13', 1), (2, 'SYNTHETIC SMOKE TEST 2026-11-30 22:52:47', 2), (3, 'SYNTHETIC SMOKE TEST 2026-11-30 22:59:27', 2)]
+delete case 1: 200 {'deleted': 'SYNTHETIC SMOKE TEST 2026-11-30 22:39:13', 'files_deleted': 1} rows removed: 134
+  opening it now: 404
+register before: [('1', 'SUPPLIED', 'IN BOTH PLACES'), ('2', 'NOT SUPPLIED', 'NOT FOUND YET'), ('3', 'SUPPLIED', 'IN SUPPLEMENTARY'), ('4', 'NOT SUPPLIED', 'NOT FOUND YET')]
+delete with a wrong name: 422 To delete this file, type its name exactly as shown.
+delete the charge sheet while a supplementary upload is filed for it: 409 Supplementary uploads are filed for a report that exists only in this file: “synthetic-supp-scan.pdf” (for CS 116/02). Delete those supplementary uplo
+delete the supplementary PDF: 200 {'deleted': 'synthetic-supp-scan.pdf', 'rows_removed': {'search leaves': 7, 'jobs': 2, 'tally lines reset': 1, 'identifiers': 2, 'issues': 1, 'supplied items': 3, 'spans': 3, 'readings': 6, 'pages': 3}}
+register after: [('1', 'SUPPLIED', 'IN CHARGE SHEET BUNDLE'), ('2', 'NOT SUPPLIED', 'NOT FOUND YET'), ('3', 'NOT SUPPLIED', 'NOT FOUND YET'), ('4', 'NOT SUPPLIED', 'NOT FOUND YET')]
+files now: [('chargesheet', 'synthetic-scan.pdf')]
+delete case 2: 200 {'deleted': 'SYNTHETIC SMOKE TEST 2026-11-30 22:52:47', 'files_deleted': 1} rows removed: 159
+  opening it now: 404
+delete case 3: 200 {'deleted': 'SYNTHETIC SMOKE TEST 2026-11-30 22:59:27', 'files_deleted': 2} rows removed: 187
+  opening it now: 404
+cases left: []
+audit chain: {'rows': 72, 'intact': True, 'broken': []}

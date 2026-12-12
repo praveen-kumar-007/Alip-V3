@@ -1,0 +1,228 @@
+# Segment cues for stage 7 (rules first). THIS FILE IS DATA, written to be read and changed by a lawyer.
+#
+# WHERE EVERY CUE COMES FROM
+#   Most English phrases below are copied from the "Textual cues" row of that code in chapter 11 of
+#   docs/spec/ALIP_v3_Architecture.pdf (pages 19-24).
+#   NOT FROM THE PDF (added by the builder as spelling variants or plain vocabulary, and so NOT yet backed by a
+#   page; the adversarial review of 30 Nov 2026 counted about 16): "charge-sheet no", "statement under section 161",
+#   "under section 164", "statement of the accused", "seizure memo", "identification parade", "medical officer",
+#   "section 65b", the boundary titles and header-field words, and several item-kind words (pendrive, laptop,
+#   chq, passbook, pass book, e-mail, photo ...). Step 11 item 5 says every cue must come from chapter 11, the
+#   checklist or a page read in ALIP v2: check each of these on a real page, or delete it.
+#   The architecture marks these cues [recommendation]: "must be tuned on real pages in every language used".
+#   The lists for Hindi (hi), Marathi (mr) and Gujarati (gu) are therefore EMPTY. Fill them only with words
+#   read on a real page, and write the page beside the cue:   - {text: "...", seen: "Valsad B4 p 131"}
+#
+# HOW A CUE IS USED
+#   A page is given a code when one of the code's cues appears in the first `heading_lines` lines of the page.
+#   kind: phrase  -> the words may appear anywhere in those lines
+#   kind: heading -> the line must START with the words and be short (a heading, not a sentence that happens
+#                    to contain the word). Used for words that are too common to trust inside a sentence.
+#   If two codes match, the one whose cue appears on the earlier line wins; then the longer cue.
+#   A span made by a cue is a SUGGESTION with the cue and the page as evidence. Only a person confirms it.
+#
+# continuation
+#   off     -> a page with no cue stays uncovered and shows in the coverage check (prompts Step 11, item 4).
+#   suggest -> a span is extended over the following pages that have no cue of their own, up to the next
+#              cue or the end of the report, marked "continuation" with a lower score. Still a suggestion.
+settings:
+  heading_lines: 12
+  heading_max_chars: 90
+  continuation: "off"
+
+codes:
+  M01:
+    cues:
+      - {text: "forwarding report", kind: phrase}
+      - {text: "assistant public prosecutor", kind: phrase}
+      - {text: "to the hon'ble", kind: heading}
+  M02:
+    cues:
+      - {text: "final report under section 173", kind: phrase}
+      - {text: "final report", kind: heading}
+      - {text: "charge sheet no", kind: phrase}
+      - {text: "charge-sheet no", kind: phrase}
+      - {text: "chargesheet counterfoil", kind: phrase}        # Valsad, 6.pdf, p. 211
+      - {text: "charge sheet counterfoil", kind: phrase}
+  M03:
+    cues:
+      - {text: "first information report", kind: phrase}
+      - {text: "station diary entry", kind: phrase}
+  M09:
+    cues:
+      - {text: "list of documents", kind: phrase}
+      - {text: "list of original papers", kind: phrase}        # Valsad, 2.pdf, p. 200
+      - {text: "list of the original documents", kind: phrase} # Valsad, 1.pdf, p. 8
+      - {text: "list of case papers", kind: phrase}            # Valsad, 3.pdf, p. 137
+      - {text: "list of investigation papers", kind: phrase}   # Valsad, 3.pdf, p. 140
+      - {text: "index", kind: heading}
+  M11:
+    cues:
+      - {text: "to, the police inspector", kind: phrase}
+      - {text: "complaint", kind: heading}
+  M12:
+    cues:
+      - {text: "schedule a", kind: heading}
+      - {text: "schedule", kind: heading}
+  M14:
+    cues:
+      - {text: "recorded under section 161", kind: phrase}
+      - {text: "statement under section 161", kind: phrase}
+  M16:
+    cues:
+      - {text: "statement recorded under section 164", kind: phrase}
+      - {text: "under section 164", kind: phrase}
+  M17:
+    cues:
+      - {text: "statement of accused", kind: phrase}
+      - {text: "statement of the accused", kind: phrase}
+  M18:
+    cues:
+      - {text: "arrest memo", kind: phrase}
+      - {text: "arrest panchnama", kind: phrase}
+      - {text: "intimation of arrest", kind: phrase}
+      # the printed police form, read on real pages (6 Dec 2026): "ARREST / COURT SURRENDER FORM  Form : 3-A
+      # (Separate memo for each accused)" and its continuation sheets "Form : 3-B", "Form : 3-C"
+      - {text: "court surrender form", kind: phrase, seen: "Nagpur file 1 (Nagpur Chargesheet 1 (1).pdf) pp. 109, 112, 115"}
+      - {text: "arrest form", kind: phrase, seen: "Nagpur file 1 p. 109 (ARREST / COURT SURRENDER FORM)"}
+  M19:
+    cues:
+      - {text: "remand application", kind: phrase}
+      - {text: "remand order", kind: phrase}
+      - {text: "transfer warrant", kind: phrase}
+      - {text: "production warrant", kind: phrase}
+  M20:
+    cues:
+      - {text: "medical examination", kind: phrase}
+      - {text: "medical officer", kind: phrase}
+  M21:
+    cues:
+      - {text: "spot panchnama", kind: phrase}
+      - {text: "scene of offence", kind: phrase}
+  M22:
+    cues:
+      - {text: "search panchnama", kind: phrase}
+      - {text: "house search", kind: phrase}
+  M23:
+    cues:
+      - {text: "seizure panchnama", kind: phrase}
+      - {text: "seizure memo", kind: phrase}
+  M24:
+    cues:
+      - {text: "specimen signature panchnama", kind: phrase}
+      - {text: "specimen signature", kind: phrase}
+      - {text: "specimen handwriting", kind: phrase}
+  M25:
+    cues:
+      - {text: "muddamal receipt", kind: phrase}
+      - {text: "malkhana", kind: phrase}
+      - {text: "s.100 receipt", kind: phrase}
+  M26:
+    cues:
+      - {text: "forwarding letter to the handwriting expert", kind: phrase}
+      - {text: "checklist of documents sent", kind: phrase}
+      - {text: "handwriting expert", kind: phrase}
+  M27:
+    cues:
+      - {text: "opinion", kind: heading}
+  M29A:
+    cues:
+      - {text: "certificate under section 65b", kind: phrase}
+      - {text: "section 65b", kind: phrase}
+  M29B:
+    cues:
+      - {text: "sanction for prosecution", kind: phrase}
+  M30:
+    cues:
+      - {text: "bail application", kind: phrase}
+      - {text: "bail order", kind: phrase}
+      - {text: "surety", kind: heading}
+  M31:
+    cues:
+      - {text: "test identification parade", kind: phrase}
+      - {text: "identification parade", kind: phrase}
+  M32:
+    cues:
+      - {text: "case diary", kind: phrase}
+      - {text: "under section 172", kind: phrase}
+
+# Codes with no cue of their own, and why (chapter 11):
+#   M04-M08, M10  columns inside the charge-sheet form M02: a status, no pages of their own (see form_columns).
+#   M13, M28      defined by a document series (A1-A157; I, J, K series), not by a heading: a person tags them.
+#   M15           "none: it is defined by absence" (listed institutional witnesses with no statement).
+
+# Cues that show a form column is present on the pages of the M02 span (used only to SUGGEST a status).
+form_columns:
+  M04: ["accused sent for trial", "column 4(a)", "sent to police custody", "sent in the police custody", "sent for court custody"]
+  M05: ["not sent for judicial proceedings", "column 4(b)", "not sent for judicial work", "not sent to carry out the work of justice", "not arrested to serve justice"]
+  M06: ["sections", "u/s"]
+  M07: ["brief facts", "criminal conspiracy"]
+  M08: ["witnesses", "name of the witness", "name / address of witness", "name and address of witness"]
+  M10: ["property seized", "muddamal", "malmudda", "goods items received"]
+
+# Report boundaries (architecture 9.4). Start = a title cue on the first lines AND at least `min_header_fields`
+# of the header fields on the same page. End = the page before the next start, or the last page of the book.
+boundaries:
+  title_lines: 15
+  min_header_fields: 2
+  same_report_gap_pages: 10     # a second start with the SAME report number this close is front matter of the same report
+  titles:
+    - {text: "supplementary charge sheet", report_type: supplementary}
+    - {text: "further report", report_type: further}
+    - {text: "further charge sheet", report_type: further}
+    - {text: "final report", report_type: original}
+    - {text: "charge sheet", report_type: original}
+    - {text: "charge-sheet", report_type: original}
+  header_fields:
+    police_station: ["police station", "p.s."]
+    district: ["district", "dist."]
+    fir: ["fir no", "f.i.r. no", "c.r. no", "cr no", "crime no", "i-cr no"]
+    number: ["charge sheet no", "charge-sheet no", "final report no"]
+    date: ["date", "dated"]
+  end_signals: ["investigating officer", "police sub inspector", "police inspector", "sd/-"]
+
+# Words a paper of a part can hardly do without (D-31, 2 December 2026). A span labelled with the part whose text holds
+# NONE of these words, on any of its pages, is put to a person ("label_words_missing"). This is a sanity check on the
+# label, independent of how the label was made; it proves nothing about a label that passes. English only: a span whose
+# text is mostly in another script is not checked. A part not listed here is not checked.
+sanity_words:
+  M02: ["final report", "charge sheet", "charge-sheet", "section 173", "u/s 173", "173"]
+  M03: ["first information", "f.i.r", "fir"]
+  M08: ["witness"]
+  M09: ["index", "list of documents", "particulars", "sr. no", "sr.no", "s. no", "serial"]
+  M14: ["statement", "state that", "i state", "stated", "states that", "on being asked", "asked"]
+  M15: ["statement", "state that", "i state", "stated", "states that", "on being asked", "asked"]
+  M16: ["statement", "confess", "stated", "i state"]
+  M23: ["panch", "seiz", "memo"]
+  M24: ["panch", "specimen", "signature", "handwriting"]
+  M25: ["receipt", "received", "muddemal", "muddamal", "deposit"]
+  M26: ["expert", "opinion", "examin", "handwriting", "laborator", "specimen", "questioned"]
+  M27: ["expert", "opinion", "examin", "handwriting", "laborator", "specimen", "questioned"]
+
+# Kinds of seized or supplied things (plain words of table thing_kind). The examples are those of section 16.4 of the architecture.
+# A description that matches none goes to "other" with its full description (the list is open).
+#
+# The keyword written FIRST decides (D-30). Words added on 5 December 2026 from the Nagpur seizure memos, where a paper
+# ABOUT a thing was taken for the thing: "Copy of the computer print-out ..." (a paper, was "object"), "Notice ... regarding
+# return of cheques" (a letter, was "cheque"), "Statement of the details of the cheques" (was "cheque"), "Papers regarding
+# one sonography machine" (was "vehicle"), "Bills of B.P.L. company of the mobile phone" (was "object"), "The application
+# form ... bearing the photo" (was "photograph"); and things the list did not know: "lap-top", "palmtop", "handset".
+item_kinds:
+  object: ["cd", "c.d.", "compact disc", "pen drive", "pendrive", "floppy", "hard disk", "mobile", "computer", "laptop", "lap-top", "lap top",
+           "palmtop", "palm top", "palm v", "thinkpad", "think pad", "handset", "hand set", "desk-top", "desktop", "monitor", "printer", "scanner",
+           "video cassette", "cassette", "dvd"]
+  vehicle: ["car", "vehicle", "machine"]
+  cheque: ["cheque book", "cheque", "chq"]
+  contract_note: ["contract note", "contract no"]
+  register: ["cash book", "share register", "register"]
+  minute_book: ["minute book", "minutes book"]
+  resolution: ["resolution"]
+  bank_statement: ["bank statement", "account statement", "statement of account", "statements of account", "passbook", "pass book"]
+  letter: ["letter", "email", "e-mail", "notice", "fax", "statement letter"]
+  photograph: ["photograph", "photo", "scanned image"]
+  certificate_65b: ["65b certificate", "certificate under section 65b"]
+  covering_letter: ["covering letter", "receipt", "fax acknowledgement", "acknowledgement receipt"]
+  # papers of no kind above: they say what the article is when they are written first
+  other: ["computer print-out", "computer print out", "computer printout", "print-out", "printout", "print out", "statement", "papers",
+          "bill", "application", "file", "booklet", "brochure", "diary", "visiting card", "work-sheet", "worksheet", "affidavit",
+          "passport", "list of", "memorandum and articles", "memorandum of association", "transfer form", "certificate"]

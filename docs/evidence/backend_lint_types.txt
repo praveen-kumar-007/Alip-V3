@@ -1,0 +1,5 @@
+$ python -m ruff check app tests scripts
+All checks passed!
+
+$ python -m mypy app
+Success: no issues found in 53 source files

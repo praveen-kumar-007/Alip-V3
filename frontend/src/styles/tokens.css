@@ -1,0 +1,131 @@
+/*
+ * Design tokens of ALIP v3. One light theme. No font, image or script is fetched from another host:
+ * the font stack names Inter first (used when it is installed on the computer) and falls back to the
+ * system's own interface font.
+ *
+ * The text / background pairs below are checked for WCAG AA contrast by src/styles/tokens.test.ts.
+ */
+:root {
+  /* ---- type ---- */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, system-ui, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", Menlo, monospace;
+  --font-paper: Georgia, "Times New Roman", "Noto Serif", "Noto Serif Devanagari", serif;
+
+  --fs-display: 1.75rem; /* page title */
+  --fs-section: 1.125rem; /* section heading */
+  --fs-panel: 1rem; /* card and panel heading */
+  --fs-body: 0.875rem; /* 14px */
+  --fs-meta: 0.8125rem; /* 13px: secondary text */
+  --fs-micro: 0.75rem; /* 12px: table headers, badges */
+  --lh: 1.5;
+  --lh-tight: 1.3;
+
+  /* ---- the palette of the brief ---- */
+  --ink: #1d1d1f;
+  --navy: #182b3a;
+  --canvas: #f5f5f7;
+  --white: #ffffff;
+  --slate: #6e6e73;
+  --line: #e3e3e8;
+  --teal: #0066cc;
+  --brass: #a8874a;
+  --red: #c4314b;
+  --amber: #c7791b;
+  --green: #248a3d;
+
+  /* ---- roles ---- */
+  --bg: var(--canvas);
+  --surface: var(--white);
+  --surface-2: #fafafc;
+  --surface-hover: #f2f2f6;
+  --border: var(--line);
+  --border-strong: #c7c7cc;
+  --text: var(--ink);
+  --text-muted: #636368; /* slate, one step darker so that it passes AA on the off-white canvas */
+  --link: #0060c0;
+  --link-hover: #004c99;
+  --focus: #0071e3;
+  --focus-on-dark: #e6cf9c;
+
+  --navy-2: #223a4d;
+  --navy-3: #2d4a60;
+  --on-navy: #ffffff;
+  --on-navy-muted: #b9c6d0;
+
+  --primary: var(--teal);
+  --primary-hover: #0057b0;
+  --danger: #c4314b;
+  --danger-hover: #a3263d;
+  --selected-bg: #eaf2fd;
+
+  /* ---- status tones: background, border, text. Text on its background is at least 4.5:1. ---- */
+  --ok-bg: #e7f6ec;
+  --ok-bd: #b4e0c2;
+  --ok-fg: #1b6b34;
+  --warn-bg: #fff3e0;
+  --warn-bd: #f3cf96;
+  --warn-fg: #87500b;
+  --bad-bg: #fdecee;
+  --bad-bd: #f3b8c1;
+  --bad-fg: #a3263d;
+  --info-bg: #e9f2fd;
+  --info-bd: #b3d1f5;
+  --info-fg: #0b56a8;
+  --violet-bg: #f2edfb;
+  --violet-bd: #cdbcef;
+  --violet-fg: #5b3a9c;
+  --ai-bg: #f5efe2;
+  --ai-bd: #cdb583;
+  --ai-fg: #6f5624;
+  --neutral-bg: #f0f0f4;
+  --neutral-bd: #d6d6dc;
+  --neutral-fg: #45454a;
+  --pending-bg: #ffffff;
+  --pending-bd: #8e8e93;
+  --pending-fg: #45454a;
+
+  --paper-bg: #fdfcf8;
+  --paper-bd: #e6dfcc;
+  --mark-bg: #f3dfa6;
+  --mark-fg: #3d2a00;
+
+  /* ---- space: a 4px scale ---- */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --s10: 40px;
+  --gap: var(--s3);
+
+  /* ---- shape and depth ---- */
+  --radius-s: 6px;
+  --radius: 9px;
+  --radius-l: 14px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.03);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --shadow-modal: 0 28px 70px rgba(0, 0, 0, 0.24), 0 4px 12px rgba(0, 0, 0, 0.08);
+
+  /* ---- layout ---- */
+  --sidebar-w: 244px;
+  --sidebar-w-collapsed: 56px;
+  --topbar-h: 56px;
+  --content-max: 1520px;
+
+  /* ---- layers ---- */
+  --z-sticky: 5;
+  --z-topbar: 20;
+  --z-sidebar: 30;
+  --z-pop: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+
+  /* ---- motion ---- */
+  --fast: 160ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Breakpoints (media queries cannot read variables; these are the two values used):
+     tablet 1000px, phone 640px. */
+}

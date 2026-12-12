@@ -1,0 +1,34 @@
+# ALIP v3 on the shared Hostinger VPS, beside v1 (/opt/alip) and v2 (/opt/alip-v2) and sharing NOTHING with them:
+# its own compose project (alip-v3), containers, database, volumes, network and port.
+#   docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d --build
+# https://<server>:8300   (self-signed certificate until v3 has a host name)
+services:
+  api:
+    environment: &prod
+      ALIP_ENV: prod
+      ALIP_COOKIE_SECURE: "true"
+      ALIP_TRUSTED_PROXY_COUNT: "1"
+      HOME: /tmp
+    mem_limit: 2g
+  migrate:
+    environment:
+      HOME: /tmp
+  worker:
+    environment:
+      <<: *prod
+      # the user's instruction of 1 Dec 2026: use three cores for OCR. Three pages are read side by side;
+      # each Tesseract run is held to one thread so that three runs fill three cores and do not fight.
+      ALIP_OCR_WORKERS: "3"
+      OMP_THREAD_LIMIT: "1"
+    # v1 and v2 run on the same 4 vCPU / 15 GiB machine: v3's heavy work is capped at 3 cores, leaving one for them
+    cpus: 3
+    mem_limit: 6g
+  web:
+    ports: !override
+      - "8300:8443"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://127.0.0.1:8443/healthz || exit 1"]
+      interval: 30s
+    volumes:
+      - ./deploy/server.vps.conf:/etc/nginx/alip-server.conf:ro
+      - ./tls:/etc/nginx/tls:ro

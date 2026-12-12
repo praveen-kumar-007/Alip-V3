@@ -1,0 +1,25 @@
+# Production overlay (Hostinger KVM 4):  docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+# Adds TLS and publishes 80/443. The host firewall must allow only 80, 443 and SSH from the office address
+# (docs/RUNBOOK.md, "Firewall"). NOT YET RUN: prompts Step 24 is done on the server, with the user's host name,
+# certificates and IP address, none of which this repository knows.
+services:
+  api:
+    environment:
+      ALIP_ENV: prod
+      ALIP_COOKIE_SECURE: "true"
+      ALIP_TRUSTED_PROXY_COUNT: "1"
+  worker:
+    environment:
+      ALIP_ENV: prod
+      ALIP_COOKIE_SECURE: "true"
+  migrate:
+    environment:
+      ALIP_ENV: prod
+      ALIP_COOKIE_SECURE: "true"
+  web:
+    ports: !override
+      - "80:8080"
+      - "443:8443"
+    volumes:
+      - ./deploy/server.prod.conf:/etc/nginx/alip-server.conf:ro
+      - ${TLS_DIR:?set TLS_DIR to the folder holding fullchain.pem and privkey.pem}:/etc/nginx/tls:ro

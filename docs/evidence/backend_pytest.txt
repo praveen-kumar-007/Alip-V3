@@ -1,0 +1,19 @@
+$ python -m pytest -v   (backend, 2026-11-30T17:46Z, embedded PostgreSQL 16.15 + pgvector 0.8.7)
+============================= test session starts =============================
+platform win32 -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\impra\Desktop\New Alip\Alip V3\backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0, platformdirs-4.14.9, cov-7.1.0
+collected 134 items
+
+tests\test_api_security.py ............                                  [  8%]
+tests\test_core_schema.py ..........................                     [ 28%]
+tests\test_delete.py ..                                                  [ 29%]
+tests\test_domain.py ...................................                 [ 55%]
+tests\test_llm.py ..                                                     [ 57%]
+tests\test_pipeline_e2e.py .                                             [ 58%]
+tests\test_rules.py .................................................... [ 97%]
+....                                                                     [100%]
+
+============================ 134 passed in 59.80s =============================
