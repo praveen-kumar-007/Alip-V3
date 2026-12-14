@@ -48,7 +48,7 @@ describe("rules of the screens (pure parts)", () => {
 
   it("documents a shortcut for each common span action", () => {
     const text = SPAN_SHORTCUTS.map((s) => s.does).join(" | ");
-    for (const word of ["Confirm", "Reject", "Edit", "New span", "confirmation"]) expect(text).toContain(word);
+    for (const word of ["Confirm", "Delete", "Edit", "New span", "confirmation"]) expect(text).toContain(word);
   });
 
   it("groups issues by file and page, keeping the server's order", () => {

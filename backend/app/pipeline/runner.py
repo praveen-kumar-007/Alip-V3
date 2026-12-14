@@ -54,6 +54,7 @@ from app.pipeline import (
     s9b_memo_spans,
     s9c_people,
     s9d_entities,
+    s9e_paper_copies,
     s10_handover,
     s10a_supplied_papers,
     s11_tally,
@@ -125,6 +126,8 @@ STAGES: dict[str, tuple[Gate, Stage]] = {
     "join_pages": (_none, lambda c, b: s7c_join_pages.run(c, b["id"])),
     # the accused and witness lists of each charge sheet form checked against the form (D-50); rules only
     "form_lists": (_none, lambda c, b: s8d_form_lists.run(c, b["id"])),
+    # a paper filed again with another charge sheet is a copy of the first, never a second paper (D-56); rules only
+    "paper_copies": (_none, lambda c, b: s9e_paper_copies.run(c, b["id"])),
     "chunks": (_gate_readings, lambda c, b: chunking.build_book(c, b["id"])),
     "extract": (_gate_report_identified, lambda c, b: s8_extract.run(c, b["id"])),
     "seizure": (_none, lambda c, b: s9_seizure.run(c, b["id"])),
@@ -166,8 +169,8 @@ PHASES: dict[tuple[str, int], list[str]] = {
     # In order: read the parts; read the seizure memos; put doubted labels to the model and correct on proof; read again
     # whatever failed, was never reached or was relabelled; the supplied papers and the tally; the police index, by rules
     # and then by the model for what the rules could not place; the doubts once more; the search index.
-    ("chargesheet", 2): ["extract", "llm_extract", "seizure", "memo_spans", "llm_seizure", "llm_doubts", "llm_second_pass", "seizure_tidy", "heading_check", "form_lists", "people",
-                         "entities", "handover", "tally", "index_tally", "llm_index", "final_check", "chunks"],
+    ("chargesheet", 2): ["extract", "llm_extract", "seizure", "memo_spans", "llm_seizure", "llm_doubts", "llm_second_pass", "seizure_tidy", "heading_check", "form_lists", "paper_copies",
+                         "people", "entities", "handover", "tally", "index_tally", "llm_index", "final_check", "chunks"],
     ("supplementary", 2): ["supplied_papers", "handover", "entities", "tally", "doubts", "chunks"],
 }
 # Phase 2 is queued by itself when phase 1 of a book ends (decisions D-18 and D-20): the parts, the seizure list, the

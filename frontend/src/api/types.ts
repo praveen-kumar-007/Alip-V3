@@ -1047,7 +1047,7 @@ export interface CheckEstimate {
 }
 
 // ---------------------------------------------------------------- merged charge sheets (D-47)
-export type MasterPart = "accused" | "witness" | "section" | "document" | "police_list" | "seizure";
+export type MasterPart = "accused" | "witness" | "section" | "document" | "police_list" | "seizure" | "paper";
 
 export interface MasterSheet {
   charge_sheet_id: number;

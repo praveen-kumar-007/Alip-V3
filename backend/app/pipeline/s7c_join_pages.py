@@ -36,6 +36,7 @@ _HEADING = re.compile(
     r"(?:the )?copies of|charge\s*-?\s*sheet|supplementary charge|final report|first information|chargesheet|office\b|o/?\.?\s?w\b|o\.\s?no|out\s*ward|in\s*ward|outward|no\.\s|number\s*[:/]|no\s*:|"
     r"subject|sheth b|the bhagwandas|affidavit|bail appl|complaint\b|extract|certificate|government|gujarat state|general hospital|session|copy forwarded w|rs\.\s?\d+\s*\[|"
     r"the investigating officer must|words\s*:|male\b|district registrar|valsad (?:city|police|town|district)|l/r|javak|crime registration|on inquiry)", re.IGNORECASE)
+_DASH = re.compile(r"^[-–•]\s+\S")                            # one line of a list written with dashes
 _SIGNATURE = re.compile(r"^\(?\s*sd\s*/?\s*[-–—.]", re.IGNORECASE)
 _KEEP = {"X02", "X03"}                                        # a blank page and a copy of another page stay what they are
 _INDEX = {"M09"}                                              # the rows of an index end anywhere on the line: only its numbers tell
@@ -73,6 +74,8 @@ def continues(before: str, page: str, code_before: str = "") -> str | None:
             return f"its list goes on with number {n}"
     if (first[0].isalpha() and first[0].islower()) or re.match(r"\d{2,3},\s", first):
         return "it begins in the middle of a sentence"
+    if _DASH.match(first) and _DASH.match(a[-1]) and len(a[-1]) <= 90:
+        return "the list of the page before goes on"          # "- Age: 34" / "- Occupation: Trade" (D-56: a written complaint cut in two)
     if _HEADING.match(first):
         return None
     if code_before in _INDEX and _numbers(a) and (_numbers(b) or [0])[0] == _numbers(a)[-1] + 1:
@@ -140,6 +143,7 @@ def same_name(a: str, b: str) -> bool:
 
 def _repoint(conn: Connection, old: int, new: int) -> None:
     """Everything that rests on the span `old` rests on `new`."""
+    execute(conn, "DELETE FROM paper_copy WHERE span_id = :o OR original_span_id = :o", {"o": old})   # worked out afresh (D-56)
     for r in rows(conn, """SELECT c.conrelid::regclass::text AS t, a.attname AS col FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
                            WHERE c.contype = 'f' AND c.confrelid = 'segment_span'::regclass"""):
         execute(conn, f"UPDATE {r['t']} SET {r['col']} = :n WHERE {r['col']} = :o", {"n": new, "o": old})
@@ -151,12 +155,36 @@ def has_values(conn: Connection, book_id: int) -> bool:
     return any(one(conn, f"SELECT 1 AS x FROM {t} WHERE book_id = :b LIMIT 1", {"b": book_id}) for t in (*EXTRACTION_TABLES, "seizure"))
 
 
+def printed_backs(texts: dict[int, str], spans: list[dict[str, Any]]) -> list[tuple[list[str], list[str]]]:
+    """(first page, last page) words of every paper of two pages or more in a file: the face of a printed form and its back. Pure."""
+    from app.pipeline.s9e_paper_copies import words_of
+
+    return [(words_of([texts.get(s["start_page"], "")]), words_of([texts.get(s["end_page"], "")])) for s in spans if s["end_page"] > s["start_page"]]
+
+
+def printed_back(backs: list[tuple[list[str], list[str]]], face: str, page: str) -> str | None:
+    """`page` is the printed back of the paper whose first page is `face`: word for word the back of another paper of the same
+    printed form in the file (the terms on the back of a contract note: Gandevi Chargesheet 2.pdf pp. 171-172, D-56). Pure."""
+    from difflib import SequenceMatcher
+
+    from app.pipeline.s9e_paper_copies import words_of
+
+    f, b = words_of([face]), words_of([page])
+    if len(b) < 30 or len(f) < 30:
+        return None
+    for front, back in backs:
+        if SequenceMatcher(None, back, b, autojunk=False).ratio() >= 0.95 and SequenceMatcher(None, front[:60], f[:60], autojunk=False).ratio() >= 0.9:
+            return "it is the printed back of the paper before (the same words as the back of another paper of this form)"
+    return None
+
+
 def join(conn: Connection, book_id: int) -> list[dict[str, Any]]:
     """Join the continued pages of one file. Returns what was joined."""
     texts = {fp: t["text"] or "" for fp, t in page_texts(conn, book_id).items()}
     owner = {fp: r["charge_sheet_id"] for r in rows(conn, "SELECT charge_sheet_id, start_page, end_page FROM charge_sheet_extent WHERE book_id = :b", {"b": book_id})
              for fp in range(r["start_page"], r["end_page"] + 1)}
     spans = rows(conn, """SELECT id, code, start_page, end_page, confirmed_by, region, note FROM segment_span WHERE book_id = :b AND parent_span_id IS NULL ORDER BY start_page, end_page DESC, id""", {"b": book_id})
+    backs = printed_backs(texts, spans)
     done: list[dict[str, Any]] = []
     head: dict[str, Any] | None = None
     for sp in spans:
@@ -164,7 +192,8 @@ def join(conn: Connection, book_id: int) -> list[dict[str, Any]]:
         if head is not None and sp["start_page"] == head["end_page"] + 1 and not sp["confirmed_by"] and not head["confirmed_by"] \
                 and sp["region"] == head["region"] == "full" and not {sp["code"], head["code"]} & _KEEP \
                 and owner.get(sp["start_page"]) == owner.get(head["end_page"]):
-            why = continues(texts.get(head["end_page"], ""), texts.get(sp["start_page"], ""), head["code"])
+            why = continues(texts.get(head["end_page"], ""), texts.get(sp["start_page"], ""), head["code"]) \
+                or printed_back(backs, texts.get(head["start_page"], ""), texts.get(sp["start_page"], ""))
         if head is None or why is None:
             head = sp
             continue

@@ -130,3 +130,32 @@ def test_model_suggestions_pass_the_proof_gate_or_are_thrown_away(case: dict[str
     with unit_of_work("t") as c:
         assert scalar(c, "SELECT count(*) FROM seized_item WHERE description ILIKE '%laptop%'") == 0
         assert scalar(c, "SELECT count(*) FROM seized_item") == 4
+
+
+def test_a_joined_unclassified_label_is_split_so_the_model_is_asked_about_every_page(case: dict[str, Any], monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: F811
+    # 13 December 2026 (Navsari, Varacha): join_pages had joined neighbouring X99 pages into one X99 label of many pages,
+    # and classify_pages asked only about one-page X99 labels, so 480 pages were never put to the model.
+    book = upload(case["id"], synth.BUNDLE_PAGES)
+    runner.run_pending()                                                                # rules only: the model is off
+    with unit_of_work("t") as c:
+        before = scalar(c, "SELECT count(*) FROM segment_span WHERE book_id = :b AND code = 'X99'", {"b": book["id"]})
+        cs = scalar(c, "SELECT charge_sheet_id FROM charge_sheet_extent WHERE book_id = :b ORDER BY start_page LIMIT 1", {"b": book["id"]})
+        joined = scalar(c, """INSERT INTO segment_span (charge_sheet_id, book_id, code, start_page, end_page, suggested_by, rule_name)
+                              VALUES (:cs, :b, 'X99', 1, 3, 'rule:unclassified', 'unclassified') RETURNING id""", {"cs": cs, "b": book["id"]})
+    seen: list[str] = []
+    monkeypatch.setattr(llm, "enabled", lambda: True)
+    monkeypatch.setattr(llm, "model_name", lambda: "claude-test-double")
+    monkeypatch.setattr(llm, "complete_json", scripted({}, seen))                       # the model proposes nothing
+    with unit_of_work("system:llm") as c:
+        stats = s8b_llm.classify_pages(c, book["id"]).stats
+    assert stats["x99_split"] == 1
+    assert stats["x99_pages"] == before + 3                                             # pages 1, 2 and 3 are each asked about
+    asked = "\n".join(seen)
+    assert all(f"[[file page {p}]]" in asked for p in (1, 2, 3))
+    with unit_of_work("t") as c:
+        x99 = rows(c, "SELECT id, start_page, end_page FROM segment_span WHERE book_id = :b AND code = 'X99' AND start_page <= 3 ORDER BY start_page",
+                   {"b": book["id"]})
+    assert [(x["start_page"], x["end_page"]) for x in x99] == [(1, 1), (2, 2), (3, 3)]
+    assert x99[0]["id"] == joined                                                       # nothing deleted: the label keeps its first page
+    with unit_of_work("system:llm") as c:
+        assert s8b_llm.split_x99(c, book["id"]) == 0                                    # a second run finds nothing to split

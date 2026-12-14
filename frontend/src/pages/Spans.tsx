@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import * as ep from "../api/endpoints";
 import type { BookSummary, Report, SegmentCode, Span, SpanInput } from "../api/types";
@@ -16,7 +16,8 @@ export const SPAN_SHORTCUTS: { keys: string; does: string }[] = [
   { keys: "j or ↓", does: "Select the next span" },
   { keys: "k or ↑", does: "Select the previous span" },
   { keys: "c", does: "Confirm the selected span" },
-  { keys: "r", does: "Reject the selected span (asks for a reason)" },
+  { keys: "r", does: "Delete the selected span (asks for a reason)" },
+  { keys: "j", does: "Join the selected span to the paper just above it" },
   { keys: "u", does: "Take back the confirmation of the selected span (asks for a reason)" },
   { keys: "e", does: "Edit the selected span" },
   { keys: "n", does: "New span" },
@@ -33,7 +34,7 @@ export function groupCodes(codes: SegmentCode[]): { label: string; codes: Segmen
   ].filter((g) => g.codes.length > 0);
 }
 
-type Dialogs = { kind: "reject" | "unconfirm" | "edit"; span: Span } | { kind: "new"; start?: number; end?: number } | { kind: "help" } | null;
+type Dialogs = { kind: "reject" | "unconfirm" | "edit" | "join"; span: Span; above?: Span } | { kind: "new"; start?: number; end?: number } | { kind: "help" } | null;
 
 export function SpansPage() {
   const { caseId, caseData } = useCase();
@@ -53,7 +54,18 @@ export function SpansPage() {
   const [selectedId, setSelectedId] = useState<number | null>(wanted || null);
   const [dialog, setDialog] = useState<Dialogs>(null);
   const confirm = useWrite((id: number) => ep.confirmSpan(id), undefined, "Span confirmed");
-  const reject = useWrite((a: { id: number; note: string | null }) => ep.rejectSpan(a.id, a.note), undefined, "Span rejected");
+  const reject = useWrite((a: { id: number; note: string | null }) => ep.rejectSpan(a.id, a.note), undefined, "Span deleted");
+  const join = useWrite((a: { id: number; note: string | null }) => ep.joinSpan(a.id, a.note), undefined, "Joined to the paper above");
+  // the paper just above a span: a top-level span of the same file ending on the page before it
+  const above = useCallback(
+    (s: Span): Span | undefined =>
+      s.parent_span_id == null
+        ? (spans.data ?? [])
+            .filter((o) => o.id !== s.id && o.parent_span_id == null && o.region === s.region && o.end_page === s.start_page - 1)
+            .sort((a, b) => b.start_page - a.start_page || b.id - a.id)[0]
+        : undefined,
+    [spans.data],
+  );
   const unconfirm = useWrite((a: { id: number; note: string | null }) => ep.unconfirmSpan(a.id, a.note));
 
   const shown = useMemo(() => {
@@ -109,13 +121,14 @@ export function SpansPage() {
       } else if (selected && canWrite) {
         if (e.key === "c" && !selected.confirmed_by) confirm.mutate(selected.id);
         if (e.key === "r") setDialog({ kind: "reject", span: selected });
+        if (e.key === "j" && above(selected)) setDialog({ kind: "join", span: selected, above: above(selected) });
         if (e.key === "u" && selected.confirmed_by) setDialog({ kind: "unconfirm", span: selected });
         if (e.key === "e") setDialog({ kind: "edit", span: selected });
       }
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [dialog, view, shown, selectedId, selected, canWrite, confirm, navigate, caseId, bookId]);
+  }, [dialog, view, shown, selectedId, selected, canWrite, confirm, navigate, caseId, bookId, above]);
 
   if (!book) return <Empty>This case has no file with that number.</Empty>;
   const usedCodes = Array.from(new Set((spans.data ?? []).map((s) => s.code))).sort();
@@ -197,8 +210,13 @@ export function SpansPage() {
           <button type="button" className="btn btn-small" onClick={() => setDialog({ kind: "edit", span: s })}>
             Edit
           </button>
+          {above(s) && (
+            <button type="button" className="btn btn-small" title="Make this span and the paper just above it one paper" onClick={() => setDialog({ kind: "join", span: s, above: above(s) })}>
+              Join above
+            </button>
+          )}
           <button type="button" className="btn btn-small btn-danger" onClick={() => setDialog({ kind: "reject", span: s })}>
-            Reject
+            Delete
           </button>
         </span>
       ),
@@ -366,14 +384,32 @@ export function SpansPage() {
       )}
       {dialog?.kind === "reject" && (
         <ActionDialog
-          title={`Reject span ${dialog.span.code}, file pp. ${dialog.span.start_page}-${dialog.span.end_page}`}
+          title={`Delete span ${dialog.span.code}, file pp. ${dialog.span.start_page}-${dialog.span.end_page}`}
           noteLabel="Reason"
-          confirmLabel="Reject span"
+          confirmLabel="Delete span"
           danger
           onConfirm={(note) => reject.mutateAsync({ id: dialog.span.id, note })}
           onClose={() => setDialog(null)}
         >
-          <p>The span is removed from the working set. What it was, and your rejection, stay in the audit log. A span that other records rest on cannot be rejected; correct it instead.</p>
+          <p>
+            The span is deleted. The pages themselves are not touched: they become unclassified unless another span covers them, so give them a new span or
+            use “Join above” instead. What the span was, and why it was deleted, stay in the audit log. A span that a person’s confirmed values rest on cannot be deleted; correct it instead.
+          </p>
+        </ActionDialog>
+      )}
+      {dialog?.kind === "join" && dialog.above && (
+        <ActionDialog
+          title={`Join file pp. ${dialog.span.start_page}-${dialog.span.end_page} to the paper above`}
+          noteLabel="Note (optional)"
+          confirmLabel="Join"
+          onConfirm={(note) => join.mutateAsync({ id: dialog.span.id, note })}
+          onClose={() => setDialog(null)}
+        >
+          <p>
+            File pp. {dialog.span.start_page}-{dialog.span.end_page} ({dialog.span.code}) become part of the paper above, file pp. {dialog.above.start_page}-{dialog.above.end_page} (
+            {dialog.above.code}). The joined paper runs from p. {dialog.above.start_page} to p. {Math.max(dialog.span.end_page, dialog.above.end_page)}, keeps the label of the paper above,
+            and is confirmed by you. Anything read from these pages moves with them; nothing is lost.
+          </p>
         </ActionDialog>
       )}
       {dialog?.kind === "unconfirm" && (

@@ -23,7 +23,7 @@ from app.pipeline.runner import PHASES
 WEIGHTS = {"ingest": 8, "ocr": 60, "compare": 4, "llm_read": 8, "page_layer": 1, "index": 1, "boundaries": 1, "duplicates": 2,
            "segments": 2, "llm_segments": 6, "chunks": 7, "extract": 5, "llm_extract": 30, "seizure": 3, "llm_seizure": 10,
            "handover": 3, "tally": 5, "tidy_parts": 1, "llm_sublists": 15, "llm_retry": 5, "llm_extract_all": 30, "index_tally": 1, "memo_spans": 1,
-           "doubts": 1, "llm_doubts": 2, "llm_second_pass": 3, "llm_index": 2, "final_check": 1, "seizure_tidy": 1, "people": 1, "entities": 1, "supplied_papers": 1, "heading_check": 1, "join_pages": 1, "form_lists": 1, "verify": 3}
+           "doubts": 1, "llm_doubts": 2, "llm_second_pass": 3, "llm_index": 2, "final_check": 1, "seizure_tidy": 1, "people": 1, "entities": 1, "supplied_papers": 1, "heading_check": 1, "join_pages": 1, "form_lists": 1, "paper_copies": 1, "verify": 3}
 LABELS = {"ingest": "Splitting the file into page images", "ocr": "Reading every page (OCR, two engines)",
           "compare": "Comparing the two readings", "llm_read": "Third reading of hard pages (language model)",
           "page_layer": "Finding the printed page numbers", "index": "Reading the index", "boundaries": "Finding where each report starts",
@@ -45,6 +45,7 @@ LABELS = {"ingest": "Splitting the file into page images", "ocr": "Reading every
           "heading_check": "Checking each label against the page's own heading",
           "join_pages": "Keeping each paper whole",
           "form_lists": "Checking the accused and the witnesses against the form",
+          "paper_copies": "Linking the copies of the same paper",
           "verify": "Checking every value again against its page (Claude, high effort)",
           "charge_sheets": "Working out the main and supplementary charge sheets from all the files together (Claude Opus)",
           "seizure_check": "Checking articles by the rules R1-R9: Claude Opus reads every page of the case, memo by memo, then each article again"}

@@ -246,6 +246,29 @@ def read_pages(conn: Connection, book_id: int) -> StageResult:
 
 
 # --------------------------------------------------------------------------- 2. propose codes for X99 pages
+def split_x99(conn: Connection, book_id: int) -> int:
+    """An unclassified label of several pages back into one label per page, so that every page is put to the model.
+
+    Why (13 December 2026, Navsari, Varacha): pages outside every charge sheet were not asked about in the first reading;
+    stage join_pages then joined neighbouring X99 pages into one X99 label of many pages, and when the charge sheets were
+    worked out and the model was asked again, it was asked only about one-page X99 labels: 480 pages stayed unclassified
+    without ever being read. No row is deleted (values, chunks and reviews may point at a label): the label keeps its
+    first page and each further page gets its own X99. Only a machine's label; one a person confirmed is never touched.
+    Returns how many labels were split."""
+    multi = rows(conn, """SELECT id, charge_sheet_id, region, start_page, end_page, suggested_by, rule_name, score
+                          FROM segment_span WHERE book_id = :b AND code = 'X99' AND confirmed_by IS NULL AND parent_span_id IS NULL
+                            AND end_page > start_page ORDER BY start_page""", {"b": book_id})
+    for x in multi:
+        execute(conn, """INSERT INTO segment_span (charge_sheet_id, book_id, code, region, start_page, end_page, suggested_by, rule_name,
+                                                  evidence_page, score, note)
+                         SELECT :cs, :b, 'X99', :rg, g, g, :by, :rn, g, :sc, 'a page of an unclassified label of several pages, put on its own'
+                         FROM generate_series(CAST(:s AS integer), CAST(:e AS integer)) AS g""",
+                {"cs": x["charge_sheet_id"], "b": book_id, "rg": x["region"], "by": x["suggested_by"], "rn": x["rule_name"],
+                 "sc": x["score"], "s": x["start_page"] + 1, "e": x["end_page"]})
+        execute(conn, "UPDATE segment_span SET end_page = start_page WHERE id = :id", {"id": x["id"]})
+    return len(multi)
+
+
 def classify_pages(conn: Connection, book_id: int) -> StageResult:
     if not llm.enabled():
         return _off("llm_segments")
@@ -255,6 +278,7 @@ def classify_pages(conn: Connection, book_id: int) -> StageResult:
     book = get_book(conn, book_id)
     supplementary = book["kind"] == "supplementary"
     texts = page_texts(conn, book_id)
+    split = split_x99(conn, book_id)
     x99 = rows(conn, """SELECT s.id, s.start_page AS file_page,
                                (SELECT e.charge_sheet_id FROM charge_sheet_extent e WHERE e.book_id = s.book_id
                                   AND s.start_page BETWEEN e.start_page AND e.end_page ORDER BY e.start_page LIMIT 1) AS cs
@@ -262,7 +286,7 @@ def classify_pages(conn: Connection, book_id: int) -> StageResult:
                         ORDER BY s.start_page""", {"b": book_id})
     x99 = [x for x in x99 if texts.get(x["file_page"], {}).get("text", "").strip() and (supplementary or x["cs"] is not None)]
     if not x99:
-        return StageResult("llm_segments", {"x99_pages": 0})
+        return StageResult("llm_segments", {"x99_pages": 0, "x99_split": split})
     menu = rows(conn, """SELECT code, name FROM segment_code WHERE code <> 'X99' AND NOT in_form_column AND code <> 'M29'
                          AND ((:supp AND (code = 'M33' OR family = 'X')) OR (NOT :supp AND side = 'report' AND code <> 'M33')) ORDER BY code""",
                 {"supp": supplementary})
@@ -325,7 +349,7 @@ def classify_pages(conn: Connection, book_id: int) -> StageResult:
 
         suggest_statuses(conn, book["case_id"])                  # the new suggestions may decide a PRESENT / MISFILED suggestion
     return fails.result(conn, book, "llm_segments", {
-        "x99_pages": len(x99), "calls": calls, "pages_proposed": len(proposals), "spans_suggested": made,
+        "x99_pages": len(x99), "x99_split": split, "calls": calls, "pages_proposed": len(proposals), "spans_suggested": made,
         "discarded_no_proof": no_proof, "still_x99": len(x99) - len(proposals), "model": llm.model_name()})
 
 

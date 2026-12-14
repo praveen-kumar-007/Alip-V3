@@ -133,20 +133,72 @@ def _drop_machine_values(conn: Connection, span_ids: list[int]) -> int:
     return n + execute(conn, f"DELETE FROM fact_source WHERE {machine}", {"ids": span_ids})
 
 
+def _drop_machine_handover(conn: Connection, span_id: int) -> int:
+    """Remove the handed-over entry the MACHINE made for this span (one per paper, for the tally) and what the machine
+    rested on it. Anything a person confirmed stays, and then keeps the span from going (D-57)."""
+    items = [r["id"] for r in rows(conn, "SELECT id FROM handover_item WHERE span_id = :s AND confirmed_by IS NULL", {"s": span_id})]
+    if not items:
+        return 0
+    for r in rows(conn, """SELECT c.conrelid::regclass::text AS t, a.attname AS col FROM pg_constraint c
+                           JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
+                           WHERE c.contype = 'f' AND c.confrelid = 'handover_item'::regclass AND c.conrelid <> 'handover_item'::regclass"""):
+        person = one(conn, "SELECT 1 AS x FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = :t AND column_name = 'confirmed_by'",
+                     {"t": r["t"].split(".")[-1]})
+        execute(conn, f"DELETE FROM {r['t']} WHERE {r['col']} = ANY(:i)" + (" AND confirmed_by IS NULL" if person else ""), {"i": items})
+    execute(conn, "UPDATE handover_item SET parent_item_id = NULL WHERE parent_item_id = ANY(:i)", {"i": items})
+    return execute(conn, "DELETE FROM handover_item WHERE id = ANY(:i)", {"i": items})
+
+
+def join_span(conn: Connection, user: User, case_id: int, span_id: int, note: str | None = None) -> dict[str, Any]:
+    """Join a span to the paper just above it (the span ending on the page before): one paper, with the label and charge
+    sheet of the paper above. What was read from the lower span moves with it; nothing on the pages is lost. The joined
+    paper is confirmed by the person who joined it (D-57)."""
+    from app.pipeline.s7_segments import suggest_statuses
+    from app.pipeline.s7c_join_pages import _repoint
+
+    low = _span_in_case(conn, span_id, case_id)
+    if low["parent_span_id"] is not None:
+        raise Refused("A span inside another span cannot be joined; correct it instead.", status=422)
+    up = one(conn, """SELECT * FROM segment_span WHERE book_id = :b AND parent_span_id IS NULL AND end_page = :p AND id <> :i AND region = :r
+                      ORDER BY start_page DESC, id DESC LIMIT 1""", {"b": low["book_id"], "p": low["start_page"] - 1, "i": span_id, "r": low["region"]})
+    if up is None:
+        raise Refused(f"No paper ends on file p. {low['start_page'] - 1}, just above this span: there is nothing to join it to.", status=422)
+    try:
+        with conn.begin_nested():
+            _drop_machine_handover(conn, span_id)
+            _repoint(conn, span_id, up["id"])
+            execute(conn, "DELETE FROM segment_span WHERE id = :s", {"s": span_id})
+            after = _db(conn, """UPDATE segment_span SET end_page = :e, confirmed_by = :u, confirmed_at = now(),
+                                 note = left(coalesce(note || ' | ', '') || :n, 900) WHERE id = :id RETURNING *""",
+                        {"e": max(low["end_page"], up["end_page"]), "u": user.username, "id": up["id"],
+                         "n": f"file p. {low['start_page']}-{low['end_page']} ({low['code']}) joined to this paper by {user.username}" + (f": {note}" if note else "")})
+            execute(conn, "UPDATE handover_item SET pages = :p, page_end = :e WHERE span_id = :s AND confirmed_by IS NULL",
+                    {"p": f"file pp. {up['start_page']}-{max(low['end_page'], up['end_page'])}", "e": max(low["end_page"], up["end_page"]), "s": up["id"]})
+    except DBAPIError as exc:
+        raise Refused("Something a person confirmed rests on this span and cannot move. Correct the span instead.", "foreign_key") from exc
+    execute(conn, "INSERT INTO review (span_id, reviewer, decision, note) VALUES (:s, :u, 'corrected', :n)",
+            {"s": up["id"], "u": user.username, "n": f"joined file p. {low['start_page']}-{low['end_page']} to it"})
+    _log(conn, user, "span.join", "segment_span", up["id"], case_id, before={"upper": up, "lower": low}, after=after)
+    suggest_statuses(conn, case_id)
+    assert after is not None
+    return after
+
+
 def reject_span(conn: Connection, user: User, case_id: int, span_id: int, reason: str | None) -> None:
-    """Reject a span: it is removed from the working set, and what it was is kept in the audit log.
-    Values a machine read from it go with it. A span that a person's values or seized items rest on cannot be
-    removed; correct it instead."""
+    """Delete a span: it is removed from the working set, and what it was is kept in the audit log. Its pages are then
+    unclassified unless another span covers them. Values and the handed-over entry a machine made from it go with it.
+    A span that a person's values or seized items rest on cannot be deleted; correct it instead."""
     before = _span_in_case(conn, span_id, case_id)
     try:
         with conn.begin_nested():
+            _drop_machine_handover(conn, span_id)
             _drop_machine_values(conn, [span_id])
             execute(conn, "UPDATE issue SET span_id = NULL WHERE span_id = :s", {"s": span_id})
             execute(conn, "DELETE FROM review WHERE span_id = :s", {"s": span_id})
             execute(conn, "DELETE FROM segment_span WHERE id = :s", {"s": span_id})
     except DBAPIError as exc:
-        raise Refused("Other records rest on this span (extracted values, seized or supplied items, or nested spans). "
-                      "Correct the span instead of rejecting it.", "foreign_key") from exc
+        raise Refused("Records a person confirmed rest on this span (values, seized or supplied items, or nested spans). "
+                      "Correct the span instead of deleting it, or join it to the paper above.", "foreign_key") from exc
     _log(conn, user, "span.reject", "segment_span", span_id, case_id, before=before, after={"rejected": True, "reason": reason})
 
 

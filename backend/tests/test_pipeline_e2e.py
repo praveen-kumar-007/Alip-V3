@@ -78,7 +78,7 @@ def test_the_whole_story(case: dict[str, Any]) -> None:
     # the Parts are filled by themselves, by a second job, from the SUGGESTED spans (decision of 1 December 2026)
     assert ran[0] == (book["job_id"], "waiting_review") and len(ran) == 2 and ran[1][1] == "done"
     auto = events(ran[1][0])
-    assert list(auto) == ["extract", "llm_extract", "seizure", "memo_spans", "llm_seizure", "llm_doubts", "llm_second_pass", "seizure_tidy", "heading_check", "form_lists", "people", "entities", "handover", "tally",
+    assert list(auto) == ["extract", "llm_extract", "seizure", "memo_spans", "llm_seizure", "llm_doubts", "llm_second_pass", "seizure_tidy", "heading_check", "form_lists", "paper_copies", "people", "entities", "handover", "tally",
                           "index_tally", "llm_index", "final_check", "chunks"]
     # M33, the police handover of additional documents, is the 34th row of the board. Nothing was handed over yet and the
     # four seized articles are open: the cell is LEFT for a person (the system never suggests MISSING by itself)

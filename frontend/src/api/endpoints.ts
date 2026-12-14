@@ -123,6 +123,7 @@ export const updateSpan = (spanId: number, body: Partial<T.SpanInput>) => api.pa
 export const confirmSpan = (spanId: number) => api.post<T.Span>(`/spans/${spanId}/confirm`);
 export const unconfirmSpan = (spanId: number, reason: string | null) => api.post<T.Span>(`/spans/${spanId}/unconfirm`, { reason });
 export const rejectSpan = (spanId: number, reason: string | null) => api.post<Status>(`/spans/${spanId}/reject`, { reason });
+export const joinSpan = (spanId: number, reason: string | null) => api.post<T.Span>(`/spans/${spanId}/join`, { reason });
 
 export const statusBoard = (caseId: number) => api.get<T.StatusBoard>(`/cases/${caseId}/status-board`);
 export const setStatus = (reportId: number, code: string, body: { status: string; other_charge_sheet_id: number | null; note: string | null }) =>

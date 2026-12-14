@@ -274,7 +274,10 @@ def suggest_statuses(conn: Connection, case_id: int, cfg: dict[str, Any] | None 
                 found = next((c for c in cues if c in text), None)
                 if found:
                     made += _suggest(conn, rep["id"], code, "PRESENT", None, f"column cue “{found}” is on the form pages", "rule:status_form_column")
-    return made
+    # a paper that is only a copy of one filed with an earlier charge sheet, or not filed again at all (D-56)
+    from app.pipeline.s9e_paper_copies import adjust_statuses
+
+    return made + adjust_statuses(conn, case_id)
 
 
 def _suggest(conn: Connection, cs_id: int, code: str, status: str, other: int | None, note: str, rule: str) -> int:

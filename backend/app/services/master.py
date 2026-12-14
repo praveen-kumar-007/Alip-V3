@@ -35,6 +35,8 @@ PARTS: dict[str, tuple[str, tuple[tuple[str, str], ...]]] = {
                                                  ("pages_stated", "Pages stated"), ("found_result", "Found in the files"), ("found_page", "Found at page"))),
     "seizure": ("Seizures", (("memo_type", "Kind of memo"), ("memo_date_as_written", "Date"), ("place", "Place"), ("seized_from", "Seized from"),
                              ("io_name", "Officer"), ("articles", "Articles"), ("by_other_agency", "Other agency"))),
+    # D-56: each paper once; a copy filed again (with a later charge sheet, or twice) stands under its original
+    "paper": ("Papers", (("kind", "Kind"), ("code", "Code"), ("original", "Original"), ("copies", "Copies"), ("copies_at", "Copies at"))),
 }
 POSITION_WORDS = {"SENT_UP": "Sent up", "NOT_SENT_UP": "Not sent up"}
 # Why a person never sent up was left out, in the words the papers use. English only: anything else stays "Not sent up".
@@ -90,6 +92,8 @@ def _change(line: dict[str, Any], fir: dict[str, Any], part: str) -> list[str]:
     supplementary charge sheet often names only what is new, so a name it leaves out is said to be "not named" there."""
     if fir["single"]:
         return []
+    if part == "paper":                                       # a paper is not "named": its copies are said in the line itself
+        return []
     by_ord = {s["ord"]: s for s in fir["charge_sheets"]}
     named = {a["charge_sheet_id"] for a in line["appearances"]}
     out = []
@@ -131,9 +135,27 @@ def table(conn: Connection, case_id: int, part: str, fir_id: int | None = None) 
             if part == "accused":
                 ln["fields"]["final_position"] = final_position(ln["appearances"])
             ln["not_linked"] = part in ("accused", "witness") and ln["person_id"] is None
+            if part == "paper":
+                _paper_fields(ln)
         lines.sort(key=lambda ln: (ln["first_ord"], ln["appearances"][0]["book_id"] or 0, ln["appearances"][0]["page"] or 0, ln["appearances"][0]["row_id"]))
     return {"part": part, "title": PARTS[part][0], "fields": [{"name": n, "label": lab} for n, lab in PARTS[part][1]], "firs": firs,
             "fir_id": fir["fir_id"] if fir else None, "lines": lines, "parts": [{"part": p, "title": t} for p, (t, _f) in PARTS.items()]}
+
+
+def _pages(a: dict[str, Any]) -> str:
+    f = a["fields"]
+    first, last = f.get("start_page", a["page"]), f.get("end_page", a["page"])
+    return f"{a['file_name']} " + (f"p. {first}" if first == last else f"pp. {first}-{last}")
+
+
+def _paper_fields(ln: dict[str, Any]) -> None:
+    """The fields of one paper: its kind, its original and every copy with its charge sheet, file and pages (D-56)."""
+    apps = ln["appearances"]
+    orig = next((a for a in apps if a["fields"].get("copy") == "original"), apps[0])
+    copies = [a for a in apps if a is not orig]
+    ln["fields"] = {"kind": orig["fields"].get("kind"), "code": orig["fields"].get("code"), "original": f"{orig['label']}: {_pages(orig)}",
+                    "copies": len(copies), "copies_at": "; ".join(f"{a['label']}: {_pages(a)}" for a in copies)}
+    ln["differing_fields"] = []
 
 
 # --------------------------------------------------------------------------- to keep: CSV and PDF

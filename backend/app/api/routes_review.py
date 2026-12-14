@@ -149,6 +149,11 @@ def unconfirm_span(span_id: int, body: ReasonIn, user: User = Depends(reviewer),
     return review.unconfirm_span(conn, user, case_of(conn, user, "span", span_id), span_id, body.reason or "")
 
 
+@router.post("/spans/{span_id}/join")
+def join_span(span_id: int, body: ReasonIn, user: User = Depends(reviewer), conn: Connection = Depends(db)) -> dict[str, Any]:
+    return review.join_span(conn, user, case_of(conn, user, "span", span_id), span_id, body.reason)
+
+
 @router.post("/spans/{span_id}/reject")
 def reject_span(span_id: int, body: ReasonIn, user: User = Depends(reviewer), conn: Connection = Depends(db)) -> dict[str, str]:
     review.reject_span(conn, user, case_of(conn, user, "span", span_id), span_id, body.reason)

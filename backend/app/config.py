@@ -69,13 +69,13 @@ class Settings(BaseSettings):
     llm_max_span_pages_per_call: int = 25
     llm_max_calls_per_day: int = 3000             # a ceiling on spend: past it the model stages stop and say so
     # How hard the model thinks, per kind of task: low / medium / high / xhigh / max (user's decision of 5 December 2026:
-    # accuracy first). Where a wrong value lands in the record, high; labelling a page is a simple choice made on very many
-    # pages, and a doubtful label goes to the second opinion at high anyway.
+    # accuracy first). Every task at high since 13 December 2026 (D-58, the user: "apply high ... i want high accuracy
+    # from now"), labelling a page included.
     # The Message Batches API: half price, answers within 24 hours (user's decision of 5 December 2026: time does not
     # matter, the cost may not rise). Off = the calls are made live, one by one.
     llm_use_batch: bool = True
     llm_effort_read_page: str = "high"           # transcribing a page the two OCR engines could not read well
-    llm_effort_classify: str = "medium"          # which part a page is
+    llm_effort_classify: str = "high"            # which part a page is (medium until 13 Dec 2026, D-58)
     llm_effort_extract: str = "high"             # the values of the 23 parts
     llm_effort_seizure: str = "high"             # the articles of a seizure memo
     llm_effort_review: str = "high"              # the second opinion on a label a check found something against

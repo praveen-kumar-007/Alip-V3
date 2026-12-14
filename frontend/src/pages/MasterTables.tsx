@@ -23,6 +23,7 @@ const PARTS: { id: MasterPart; label: string; one: string; noun: string }[] = [
   { id: "document", label: "Documents read", one: "Document", noun: "documents" },
   { id: "police_list", label: "Police list of documents", one: "Document in the list", noun: "lines" },
   { id: "seizure", label: "Seizures", one: "Seizure memo", noun: "seizures" },
+  { id: "paper", label: "Papers", one: "Paper", noun: "papers" },
 ];
 const POSITION: Record<string, string> = { SENT_UP: "Sent up", NOT_SENT_UP: "Not sent up" };
 
@@ -208,7 +209,7 @@ function Lines({
     },
     {
       id: "named",
-      header: "Named in",
+      header: part.id === "paper" ? "Filed in" : "Named in",
       value: (l) => l.named_in,
       fixed: true,
       kind: "nowrap",
